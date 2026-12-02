@@ -89,21 +89,43 @@ button.primary:disabled { opacity: .45; cursor: default; }
 
 @media (max-width: 600px) { .hint { display: none; } }
 
-/* ---------- Huisstijl glas123.nl ---------- */
-.brand-logo { display: block; height: 24px; width: auto; margin-bottom: 2px; }
+/* ---------- Huisstijl glas123.nl (kleuren uit glas123.nl, dec 2026) ---------- */
+.brand-logo { display: block; height: 26px; width: auto; margin-bottom: 3px; }
 .theme-glas123 {
-  --ink: #1d2733;
-  --muted: #5f6b78;
-  --line: #dde3ea;
+  --ink: #1a1a1a;
+  --muted: #5e5c57;
+  --line: #dbdad7;
   --bg: #ffffff;
-  --accent: #1d2733; /* voorlopig: wordt vervangen door de exacte glas123-kleur */
+  --accent: #c87a2f;       /* koper/oranje van knoppen en koppen */
   --accent-ink: #ffffff;
-  --brand-dark: #1d2733;
-  font-family: 'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --brand-dark: #000000;   /* zwarte balk bovenaan de site */
+  --brand-soft: #e9e9e5;   /* lichtgrijze achtergrondvlakken */
+  --radius: 0px;
+  font-family: 'Lato', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
-.theme-glas123 body { background: #e9edf1; }
-.theme-glas123 .brand { background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
-.theme-glas123 .product-row button.active { background: var(--brand-dark); border-color: var(--brand-dark); }
+.theme-glas123 body { background: var(--brand-soft); }
+.theme-glas123 .topbar { padding-top: env(safe-area-inset-top); }
+.theme-glas123 .topbar::before {
+  content: 'Maatwerk uit eigen productie  ·  Persoonlijk advies van een specialist';
+  position: absolute; left: 0; right: 0; top: 0; height: calc(24px + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top); background: #000; color: #fff;
+  font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; letter-spacing: .2px;
+}
+.theme-glas123 .brand { margin-top: 34px; background: #fff; border-radius: 0; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+.theme-glas123 .brand span { color: var(--accent); font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: .3px; }
+.theme-glas123 .hint { margin-top: 34px; border-radius: 0; background: rgba(0,0,0,.75); }
+.theme-glas123 .sheet { border-radius: 0; background: #fff; }
+@media (min-width: 900px) { .theme-glas123 .sheet { top: 60px; border-radius: 0; } }
+.theme-glas123 .product-info h2 { color: var(--accent); text-transform: uppercase; font-weight: 900; letter-spacing: .2px; }
+.theme-glas123 .product-row button { border-radius: 0; font-weight: 700; }
+.theme-glas123 .product-row button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.theme-glas123 .chips button { border-radius: 0; }
 .theme-glas123 .chips button.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--ink); }
-.theme-glas123 .product-info a { color: var(--accent); font-weight: 600; text-decoration: none; }
-.theme-glas123 .hint, .theme-glas123 .ar-status, .theme-glas123 .ar-close { background: rgba(29,39,51,.85); }
+.theme-glas123 .product-info a { color: var(--accent); font-weight: 700; text-decoration: none; }
+.theme-glas123 .group > label { font-weight: 700; }
+.theme-glas123 button.primary { border-radius: 0; font-weight: 400; font-size: 17px; letter-spacing: .2px; }
+.theme-glas123 .ar-status, .theme-glas123 .ar-close { background: rgba(0,0,0,.8); border-radius: 0; }
+.theme-glas123 .ar-bottom { border-radius: 0; }
+.theme-glas123 .ar-row.buttons button:not(.primary), .theme-glas123 .ar-row.selects select { border-radius: 0; }
+.theme-glas123 .hint { display: none; }
+.theme-glas123 .custom input { border-radius: 0; }

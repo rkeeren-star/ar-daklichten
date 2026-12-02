@@ -15,7 +15,7 @@ if (THEME === 'glas123') {
   const img = new Image();
   img.alt = 'Glas123.nl';
   img.className = 'brand-logo';
-  img.src = 'https://www.glas123.nl/assets/img/logo/glas123nl_800x136.png';
+  img.src = './brand/logo-glas123.png';
   img.onload = () => {
     brand.querySelector('strong').replaceWith(img);
   };
