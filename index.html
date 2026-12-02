@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Daklicht bij jou thuis · AR</title>
+  <link rel="stylesheet" href="./src/style.css" />
+  <link rel="icon" href="data:," />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand"><strong>glas123.nl</strong><span>Daklicht bij jou thuis</span></div>
+      <div class="hint" id="previewHint">Voorbeeldkamer · sleep om rond te kijken</div>
+    </header>
+
+    <div id="canvasHost"></div>
+
+    <section class="sheet" id="sheet">
+      <div class="handle"></div>
+      <div class="product-row" id="products"></div>
+      <div class="product-info">
+        <div>
+          <h2 id="productName"></h2>
+          <p id="productTagline"></p>
+        </div>
+        <a id="productLink" target="_blank" rel="noopener">Productpagina ›</a>
+      </div>
+
+      <div class="group">
+        <label>Maat <span class="muted">(gatmaat, b × d in cm)</span></label>
+        <div class="chips" id="sizes"></div>
+        <div class="custom" id="custom">
+          <input type="number" id="customW" inputmode="numeric" aria-label="Breedte in cm" />
+          <span>×</span>
+          <input type="number" id="customD" inputmode="numeric" aria-label="Diepte in cm" />
+          <span>cm</span>
+        </div>
+      </div>
+
+      <div class="group">
+        <label>Glas</label>
+        <div class="chips" id="glass"></div>
+      </div>
+
+      <div class="group" id="profileGroup">
+        <label>Profielkleur</label>
+        <div class="chips swatches" id="profiles"></div>
+      </div>
+
+      <div class="group" id="woodGroup">
+        <label>Hout</label>
+        <div class="chips" id="woods"></div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="arButton">Bekijk bij jou thuis (AR)</button>
+        <p class="muted small" id="arNote"></p>
+      </div>
+    </section>
+  </div>
+
+  <!-- AR-overlay (wordt over het camerabeeld getoond tijdens een WebXR-sessie) -->
+  <div id="arOverlay" hidden>
+    <div class="ar-top">
+      <div class="ar-status" id="arStatus">Even rondkijken…</div>
+      <button class="ar-close" id="arClose" aria-label="Sluiten">✕</button>
+    </div>
+    <div class="ar-bottom">
+      <div class="ar-row" id="arHeightRow" hidden>
+        <label for="arHeight">Plafondhoogte <b id="arHeightVal">2,60 m</b></label>
+        <input type="range" id="arHeight" min="2.0" max="4.0" step="0.05" value="2.6" />
+      </div>
+      <div class="ar-row selects">
+        <select id="arProduct" aria-label="Product"></select>
+        <select id="arSize" aria-label="Maat"></select>
+        <select id="arGlass" aria-label="Glas"></select>
+      </div>
+      <div class="ar-row buttons">
+        <button id="arRotL" aria-label="Draai links">⟲</button>
+        <button class="primary" id="arPlace">Plaats hier</button>
+        <button id="arRotR" aria-label="Draai rechts">⟳</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
