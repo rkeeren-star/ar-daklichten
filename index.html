@@ -59,7 +59,43 @@
         <button class="primary" id="arButton">Bekijk bij jou thuis (AR)</button>
         <p class="muted small" id="arNote"></p>
       </div>
+
+      <div class="summary" id="summary">
+        <div class="summary-head">Jouw daklicht</div>
+        <dl id="summaryList"></dl>
+        <div class="buy">
+          <button class="secondary" id="quoteButton">Offerte aanvragen</button>
+          <a class="secondary link-btn" id="orderLink" target="_blank" rel="noopener">Bestellen ›</a>
+        </div>
+      </div>
     </section>
+
+    <div class="modal" id="quoteModal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="quoteTitle">
+        <button class="modal-close" id="quoteClose" aria-label="Sluiten">✕</button>
+        <div id="quoteFormView">
+          <h3 id="quoteTitle">Offerte aanvragen</h3>
+          <dl class="quote-summary" id="quoteSummary"></dl>
+          <form id="quoteForm" novalidate>
+            <label>Naam<input name="naam" autocomplete="name" required /></label>
+            <label>E-mailadres<input name="email" type="email" autocomplete="email" required /></label>
+            <label>Telefoon <span class="muted">(optioneel)</span><input name="telefoon" type="tel" autocomplete="tel" /></label>
+            <label>Postcode<input name="postcode" autocomplete="postal-code" required /></label>
+            <label>Opmerking <span class="muted">(optioneel)</span><textarea name="opmerking" rows="3" placeholder="Bijvoorbeeld: dakopbouw, montage gewenst, gewenste leverdatum"></textarea></label>
+            <p class="form-error" id="quoteError" hidden></p>
+            <button class="primary" type="submit">Verstuur aanvraag</button>
+            <p class="muted small demo-note">Demo: deze aanvraag wordt nog niet verstuurd. In de echte versie komt hij binnen bij glas123.</p>
+          </form>
+        </div>
+        <div id="quoteDoneView" hidden>
+          <div class="done-icon" aria-hidden="true">✓</div>
+          <h3>Bedankt voor je aanvraag</h3>
+          <p id="quoteDoneText"></p>
+          <p class="muted small">Demo: er is nog niets verstuurd.</p>
+          <button class="primary" id="quoteDone">Sluiten</button>
+        </div>
+      </div>
+    </div>
 
     <div class="ql-tip" id="qlTip" hidden>
       <div class="ql-card">
@@ -89,6 +125,7 @@
         <select id="arSize" aria-label="Maat"></select>
         <select id="arGlass" aria-label="Glas"></select>
       </div>
+      <button class="ar-quote" id="arQuote">Offerte aanvragen voor dit daklicht</button>
       <div class="ar-row buttons">
         <button id="arRotL" aria-label="Draai links">⟲</button>
         <button class="primary" id="arPlace">Plaats hier</button>

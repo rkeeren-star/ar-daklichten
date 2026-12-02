@@ -192,8 +192,84 @@ $('arSize').addEventListener('change', (e) => {
 });
 $('arGlass').addEventListener('change', (e) => { state.glass = e.target.value; update(); });
 
+// ---------- van kijken naar kopen ----------
+function summaryRows() {
+  const c = cfg();
+  const p = c.product;
+  const rows = [
+    ['Product', p.name],
+    ['Maat (gatmaat)', `${fmt(state.w)} × ${fmt(state.d)} cm`],
+    ['Glas', GLASS[c.glass].label],
+  ];
+  if (c.profile) rows.push(['Profielkleur', PROFILE_COLORS[c.profile].label]);
+  if (p.woods) rows.push(['Hout', WOODS[c.wood].label]);
+  return rows;
+}
+
+function fillDl(dl, rows) {
+  dl.innerHTML = '';
+  for (const [k, v] of rows) {
+    const dt = document.createElement('dt');
+    dt.textContent = k;
+    const dd = document.createElement('dd');
+    dd.textContent = v;
+    dl.append(dt, dd);
+  }
+}
+
+function orderUrl() {
+  const c = cfg();
+  const u = new URL(c.product.url);
+  u.searchParams.set('breedte', state.w);
+  u.searchParams.set('diepte', state.d);
+  u.searchParams.set('glas', c.glass);
+  if (c.profile) u.searchParams.set('profiel', c.profile);
+  if (c.product.woods) u.searchParams.set('hout', c.wood);
+  u.searchParams.set('utm_source', 'ar-app');
+  u.searchParams.set('utm_medium', 'configurator');
+  return u.toString();
+}
+
+function renderSummary() {
+  fillDl($('summaryList'), summaryRows());
+  $('orderLink').href = orderUrl();
+}
+
+function openQuote() {
+  fillDl($('quoteSummary'), summaryRows());
+  $('quoteFormView').hidden = false;
+  $('quoteDoneView').hidden = true;
+  $('quoteError').hidden = true;
+  $('quoteModal').hidden = false;
+}
+$('quoteButton').addEventListener('click', openQuote);
+$('quoteClose').addEventListener('click', () => { $('quoteModal').hidden = true; });
+$('quoteDone').addEventListener('click', () => { $('quoteModal').hidden = true; });
+$('quoteModal').addEventListener('click', (e) => { if (e.target === $('quoteModal')) $('quoteModal').hidden = true; });
+$('quoteForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const naam = String(f.get('naam') || '').trim();
+  const email = String(f.get('email') || '').trim();
+  const postcode = String(f.get('postcode') || '').trim();
+  const err = $('quoteError');
+  if (!naam || !postcode || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    err.textContent = 'Vul je naam, een geldig e-mailadres en je postcode in.';
+    err.hidden = false;
+    return;
+  }
+  // Hier komt later de koppeling met glas123 (e-mail, CRM of webshop-API).
+  const aanvraag = { ...Object.fromEntries(f.entries()), configuratie: Object.fromEntries(summaryRows()), bron: 'ar-app' };
+  console.info('Offerteaanvraag (demo, niet verstuurd):', aanvraag);
+  $('quoteDoneText').textContent = `${naam.split(' ')[0]}, we hebben je aanvraag voor de ${cfg().product.name} (${fmt(state.w)} × ${fmt(state.d)} cm) ontvangen. Je hoort snel van ons.`;
+  $('quoteFormView').hidden = true;
+  $('quoteDoneView').hidden = false;
+  e.target.reset();
+});
+
 function update() {
   renderUI();
+  renderSummary();
   preview.setSkylight(cfg());
   if (ar.session) ar.rebuild();
 }
@@ -403,6 +479,10 @@ for (const el of document.querySelectorAll('#arOverlay .ar-bottom, #arOverlay .a
   el.addEventListener('beforexrselect', (e) => e.preventDefault());
 }
 $('arClose').addEventListener('click', () => ar.session && ar.session.end());
+$('arQuote').addEventListener('click', async () => {
+  if (ar.session) await ar.session.end();
+  openQuote();
+});
 $('arPlace').addEventListener('click', () => ar.togglePlace());
 $('arRotL').addEventListener('click', () => rotate(Math.PI / 12));
 $('arRotR').addEventListener('click', () => rotate(-Math.PI / 12));
