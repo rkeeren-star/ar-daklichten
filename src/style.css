@@ -88,3 +88,22 @@ button.primary:disabled { opacity: .45; cursor: default; }
 .ar-row.buttons .primary { flex: 1; padding: 12px; }
 
 @media (max-width: 600px) { .hint { display: none; } }
+
+/* ---------- Huisstijl glas123.nl ---------- */
+.brand-logo { display: block; height: 24px; width: auto; margin-bottom: 2px; }
+.theme-glas123 {
+  --ink: #1d2733;
+  --muted: #5f6b78;
+  --line: #dde3ea;
+  --bg: #ffffff;
+  --accent: #1d2733; /* voorlopig: wordt vervangen door de exacte glas123-kleur */
+  --accent-ink: #ffffff;
+  --brand-dark: #1d2733;
+  font-family: 'Open Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.theme-glas123 body { background: #e9edf1; }
+.theme-glas123 .brand { background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+.theme-glas123 .product-row button.active { background: var(--brand-dark); border-color: var(--brand-dark); }
+.theme-glas123 .chips button.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--ink); }
+.theme-glas123 .product-info a { color: var(--accent); font-weight: 600; text-decoration: none; }
+.theme-glas123 .hint, .theme-glas123 .ar-status, .theme-glas123 .ar-close { background: rgba(29,39,51,.85); }

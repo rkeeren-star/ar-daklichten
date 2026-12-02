@@ -5,6 +5,21 @@ import { buildSkylight, disposeObject } from './skylight.js';
 import { PreviewRoom } from './preview.js';
 
 const $ = (id) => document.getElementById(id);
+
+// ---------- huisstijl ----------
+// VITE_THEME=glas123 bouwt de versie in de huisstijl van glas123.nl
+const THEME = import.meta.env.VITE_THEME || 'neutraal';
+if (THEME === 'glas123') {
+  document.documentElement.classList.add('theme-glas123');
+  const brand = document.querySelector('.brand');
+  const img = new Image();
+  img.alt = 'Glas123.nl';
+  img.className = 'brand-logo';
+  img.src = 'https://www.glas123.nl/assets/img/logo/glas123nl_800x136.png';
+  img.onload = () => {
+    brand.querySelector('strong').replaceWith(img);
+  };
+}
 const fmt = (n) => String(n).replace('.', ',');
 
 // ---------- state ----------
