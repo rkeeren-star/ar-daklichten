@@ -230,7 +230,8 @@ function bar(p1, p2, thickness, material) {
 export function buildSkylight(cfg, opts = {}) {
   const { product } = cfg;
   const mode = opts.mode || 'ar';
-  const usdz = mode === 'usdz';
+  if (mode === 'usdz') return buildQuickLookSkylight(cfg, opts);
+  const usdz = false;
   const w = cfg.w / 100;
   const d = cfg.d / 100;
 
@@ -350,4 +351,94 @@ export function disposeObject(obj) {
 function texCacheHas(t) {
   for (const v of texCache.values()) if (v === t) return true;
   return false;
+}
+
+/**
+ * Versie voor iPhone Quick Look. Quick Look kan het echte plafond niet "wegsnijden"
+ * (geen occlusie), dus alles wat boven het plafond uitsteekt zou zichtbaar blijven.
+ * Daarom: een ondiepe, schuin uitlopende dagkant (wordt naar boven smaller), met
+ * het glas en de lucht vlak daarboven. Van onderaf blijft alles binnen de opening.
+ */
+function buildQuickLookSkylight(cfg, opts) {
+  const { product } = cfg;
+  const w = cfg.w / 100;
+  const d = cfg.d / 100;
+  const S = 0.12; // uitloop van de dagkant aan elke kant
+  const H = 0.15; // diepte van de dagkant
+  const W2 = w + 2 * S;
+  const D2 = d + 2 * S;
+
+  const root = new THREE.Group();
+  const g = new THREE.Group();
+  g.position.y = opts.floorOffset ?? 2.6;
+  root.add(g);
+
+  const std = (o) => new THREE.MeshStandardMaterial({ roughness: 0.9, ...o });
+  const plaster = std({ color: PLASTER });
+
+  // afwerkrand op plafondhoogte
+  g.add(new THREE.Mesh(rectRing(W2 + 0.04, D2 + 0.04, W2, D2), plaster));
+
+  // schuine dagkant
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const b = [V(-W2 / 2, 0, -D2 / 2), V(W2 / 2, 0, -D2 / 2), V(W2 / 2, 0, D2 / 2), V(-W2 / 2, 0, D2 / 2)];
+  const t = [V(-w / 2, H, -d / 2), V(w / 2, H, -d / 2), V(w / 2, H, d / 2), V(-w / 2, H, d / 2)];
+  const walls = [];
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    walls.push([b[i], b[j], t[j], t[i]]);
+  }
+  g.add(new THREE.Mesh(polysToGeometry(walls, V(0, -1, 0)), plaster));
+
+  // lucht, iets boven de bovenkant, net zo groot als de opening
+  const skyTex = skyTexture();
+  const sky = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, d).rotateX(Math.PI / 2),
+    std({ color: 0xffffff, map: skyTex, emissive: 0xffffff, emissiveMap: skyTex, roughness: 1 })
+  );
+  sky.position.y = H + 0.012;
+  g.add(sky);
+
+  // glas (helder glas laten we weg: dan zie je de lucht het best)
+  if (cfg.glass === 'mat') {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(Math.PI / 2),
+      std({ color: 0xf6f7f8, emissive: 0xd9dcdf, roughness: 0.8 }));
+    m.position.y = H + 0.008;
+    g.add(m);
+  } else if (cfg.glass === 'zonwerend') {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(Math.PI / 2),
+      std({ color: 0x4f6672, transparent: true, opacity: 0.4, roughness: 0.1 }));
+    m.position.y = H + 0.008;
+    g.add(m);
+  }
+
+  // kozijn en profielen, plat in het vlak van het glas
+  if (product.shape === 'flat') {
+    const enamel = new THREE.Mesh(rectRing(w, d, w - 0.05, d - 0.05), std({ color: 0x0b0b0c, roughness: 0.3 }));
+    enamel.position.y = H + 0.004;
+    g.add(enamel);
+  } else {
+    const tex = woodTexture(cfg.wood || product.woods[0]);
+    const frame = new THREE.Mesh(rectRing(w, d, w - 0.1, d - 0.1), std({ map: tex, roughness: 0.7 }));
+    frame.position.y = H + 0.002;
+    g.add(frame);
+    const profile = std({ color: PROFILE_COLORS[cfg.profile || product.profiles[0]].hex, roughness: 0.45, metalness: 0.5 });
+    const { polys, rafters } = roofPolygons(product.shape, w - 0.1, d - 0.1, H + 0.006, 0);
+    const edges = [];
+    for (const poly of polys) for (let i = 0; i < poly.length; i++) edges.push([poly[i], poly[(i + 1) % poly.length]]);
+    for (const [a, c] of [...edges, ...rafters]) {
+      if (a.distanceTo(c) < 0.01) continue;
+      const m = bar(a, c, 0.035, profile);
+      m.scale.y = 0.15; // plat profiel
+      g.add(m);
+    }
+  }
+
+  // markering op de vloer, zodat Quick Look het model op de vloer zet
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.2, 48).rotateX(-Math.PI / 2), std({ color: 0xffffff }));
+  ring.position.y = 0.002;
+  root.add(ring);
+
+  root.userData = { w, d, top: H };
+  return root;
 }

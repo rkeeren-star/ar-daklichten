@@ -481,4 +481,4 @@ renderer.setAnimationLoop((t, frame) => {
 });
 
 // voor debuggen
-window.__daklicht = { state, update, preview, THREE, exportUsdz };
+window.__daklicht = { state, update, preview, THREE, exportUsdz, buildSkylight, cfg };
