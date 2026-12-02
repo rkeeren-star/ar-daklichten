@@ -72,6 +72,15 @@ button.primary {
 }
 button.primary:disabled { opacity: .45; cursor: default; }
 
+/* ---------- Quick Look-tip ---------- */
+.ql-tip { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+.ql-tip[hidden] { display: none; }
+.ql-card { background: var(--bg); border-radius: var(--radius); padding: 20px; max-width: 420px; width: 100%; text-align: center; }
+.ql-card h3 { margin: 6px 0 8px; font-size: 18px; }
+.ql-card p { margin: 0 0 10px; font-size: 15px; line-height: 1.45; }
+.ql-icon { font-size: 28px; color: var(--accent); }
+.ql-cancel { margin-top: 8px; background: none; border: 0; color: var(--muted); padding: 10px; font-size: 15px; cursor: pointer; }
+
 /* ---------- AR overlay ---------- */
 #arOverlay { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
 #arOverlay[hidden] { display: none; }

@@ -473,8 +473,10 @@ async function setupArButton() {
     note.textContent = 'Richt je camera op het plafond. Lukt dat niet, richt dan op de vloer recht onder de plek.';
     btn.onclick = () => ar.start();
   } else if (isQuickLook) {
-    note.textContent = 'Het daklicht verschijnt op 2,60 m boven de vloer. Zet het met je vinger op de goede plek en kijk omhoog.';
-    btn.onclick = openQuickLook;
+    note.textContent = 'Richt je camera bij het starten eerst op de vloer. Het daklicht verschijnt dan op 2,60 m hoogte.';
+    btn.onclick = () => { $('qlTip').hidden = false; };
+    $('qlCancel').onclick = () => { $('qlTip').hidden = true; };
+    $('qlGo').onclick = () => { $('qlTip').hidden = true; openQuickLook(); };
   } else {
     btn.disabled = true;
     note.textContent = 'AR werkt op een telefoon: Chrome op Android of Safari op iPhone. Hierboven zie je een 3D-voorbeeld.';
