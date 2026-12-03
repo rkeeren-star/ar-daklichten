@@ -16,7 +16,7 @@ final class AppModel: ObservableObject {
     /// true als de hoogte automatisch is gemeten (plafond én vloer herkend).
     @Published var ceilingMeasured = false
     @Published var showQuote = false
-    @Published var showPanel = true
+    @Published var showPanel = false
 
     /// Wordt door de AR-coördinator gezet zodat de knoppen er acties naartoe kunnen sturen.
     var placeAction: (() -> Void)?

@@ -15,12 +15,27 @@ struct ContentView: View {
             ARViewContainer(model: model)
                 .ignoresSafeArea()
 
-            VStack(spacing: 8) {
-                header
-                statusPill
+            VStack(spacing: 10) {
+                HStack(alignment: .top) {
+                    logoBadge
+                    Spacer()
+                }
+                if model.phase != .placed {
+                    statusPill.transition(.opacity)
+                }
                 Spacer()
-                bottomPanel
+                bottomBar
             }
+            .padding(.horizontal, 14)
+            .animation(.easeInOut(duration: 0.25), value: model.phase)
+        }
+        // Keuzemenu: schuift omhoog over het AR-beeld en is weg te vegen.
+        .sheet(isPresented: $model.showPanel) {
+            ChoicesView(model: model)
+                .presentationDetents([.height(330), .large])
+                .presentationDragIndicator(.visible)
+                .presentationBackgroundInteraction(.enabled(upThrough: .height(330)))
+                .presentationCornerRadius(0)
         }
         .sheet(isPresented: $model.showQuote) {
             QuoteView(config: model.config, ceilingHeight: model.ceilingHeight)
@@ -28,152 +43,158 @@ struct ContentView: View {
         .tint(Brand.accent)
     }
 
-    // MARK: - Kop
+    // MARK: - Zwevende elementen
 
-    private var header: some View {
-        HStack {
+    private var logoBadge: some View {
+        Group {
             if let logo = UIImage(named: "logo-glas123") {
-                Image(uiImage: logo).resizable().scaledToFit().frame(height: 20)
+                Image(uiImage: logo).resizable().scaledToFit().frame(height: 16)
             } else {
-                Text("GLAS123.NL").font(.headline.weight(.heavy))
+                Text("GLAS123.NL").font(.caption.weight(.heavy))
             }
-            Spacer()
-            Text("DAKLICHT BIJ JOU THUIS")
-                .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(Brand.accent)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        .background(Color.white)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(Color.white.opacity(0.92))
     }
 
     private var statusPill: some View {
         Text(model.statusText)
-            .font(.subheadline)
+            .font(.footnote)
             .foregroundStyle(.white)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .background(Color.black.opacity(0.75))
-            .padding(.horizontal, 16)
-            .animation(.easeInOut, value: model.phase)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Color.black.opacity(0.65))
     }
 
-    // MARK: - Onderpaneel
-
-    private var bottomPanel: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Button {
-                    withAnimation { model.showPanel.toggle() }
-                } label: {
-                    Label(model.showPanel ? "Verberg keuzes" : "Kies daklicht",
-                          systemImage: model.showPanel ? "chevron.down" : "slider.horizontal.3")
-                        .font(.footnote.weight(.semibold))
-                }
-                Spacer()
-                Text(model.config.product.name + " · " + model.config.size.label)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-
-            if model.showPanel { choices }
-
-            HStack(spacing: 10) {
-                Button {
-                    if model.phase == .placed { model.resetAction?() } else { model.placeAction?() }
-                } label: {
-                    Text(model.phase == .placed ? "Verplaats" : "Plaats hier")
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                }
-                .buttonStyle(BrandButton(filled: true))
-                .disabled(model.phase == .searching)
-
-                Button { model.showQuote = true } label: {
-                    Text("Offerte aanvragen").frame(maxWidth: .infinity, minHeight: 48)
-                }
-                .buttonStyle(BrandButton(filled: false))
-            }
-        }
-        .padding(16)
-        .background(Color.white.opacity(0.96))
-    }
-
-    private var choices: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ScrollView(.horizontal, showsIndicators: false) {
+    /// Eén compacte balk: huidige keuze (opent het menu), plaatsen, offerte.
+    private var bottomBar: some View {
+        HStack(spacing: 10) {
+            Button { model.showPanel = true } label: {
                 HStack(spacing: 8) {
-                    ForEach(Catalog.products) { p in
-                        Chip(label: p.name, active: p.id == model.config.product.id, strong: true) { model.select(p) }
+                    Image(systemName: "slider.horizontal.3")
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(model.config.product.name).font(.footnote.weight(.bold)).lineLimit(1)
+                        Text(model.config.size.label).font(.caption2).foregroundStyle(.secondary)
                     }
+                    Spacer(minLength: 0)
                 }
+                .foregroundStyle(Brand.ink)
+                .padding(.horizontal, 12)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .background(Color.white.opacity(0.94))
             }
+            .accessibilityLabel("Kies daklicht en maat")
 
-            HStack {
-                Text("Maat").font(.footnote.weight(.bold))
-                Spacer()
-                Menu {
-                    ForEach(model.config.product.sizes, id: \.self) { s in
-                        Button(s.label) { model.config.size = s }
-                    }
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(model.config.size.label)
-                        Image(systemName: "chevron.up.chevron.down")
-                    }
-                    .font(.footnote.weight(.semibold))
+            Button {
+                if model.phase == .placed { model.resetAction?() } else { model.placeAction?() }
+            } label: {
+                Image(systemName: model.phase == .placed ? "arrow.up.and.down.and.arrow.left.and.right" : "plus.viewfinder")
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 52, height: 52)
+                    .background(Brand.accent)
+            }
+            .disabled(model.phase == .searching)
+            .opacity(model.phase == .searching ? 0.5 : 1)
+            .accessibilityLabel(model.phase == .placed ? "Verplaats" : "Plaats hier")
+
+            Button { model.showQuote = true } label: {
+                Image(systemName: "doc.text")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(Brand.accent)
+                    .frame(width: 52, height: 52)
+                    .background(Color.white.opacity(0.94))
+            }
+            .accessibilityLabel("Offerte aanvragen")
+        }
+        .padding(.bottom, 6)
+    }
+}
+
+/// Het uitschuifmenu met alle keuzes.
+struct ChoicesView: View {
+    @ObservedObject var model: AppModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Text("Kies je daklicht").font(.headline)
+                    Spacer()
+                    Button("Klaar") { dismiss() }.font(.subheadline.weight(.semibold))
                 }
-            }
 
-            HStack(spacing: 6) {
-                Text("Glas").font(.footnote.weight(.bold)).frame(width: 64, alignment: .leading)
-                ForEach(model.config.product.glass, id: \.self) { g in
-                    Chip(label: Catalog.glass[g]?.label ?? g, active: g == model.config.glass) {
-                        model.config.glass = g
-                    }
-                }
-            }
-
-            if let profiles = model.config.product.profiles {
-                HStack(spacing: 6) {
-                    Text("Profiel").font(.footnote.weight(.bold)).frame(width: 64, alignment: .leading)
-                    ForEach(profiles, id: \.self) { id in
-                        if let pc = Catalog.profiles[id] {
-                            Button { model.config.profile = id } label: {
-                                Circle().fill(pc.color)
-                                    .frame(width: 28, height: 28)
-                                    .overlay(Circle().stroke(id == model.config.profile ? Brand.accent : Color.gray.opacity(0.4),
-                                                             lineWidth: id == model.config.profile ? 3 : 1))
-                            }
-                            .accessibilityLabel(pc.label)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(Catalog.products) { p in
+                            Chip(label: p.name, active: p.id == model.config.product.id, strong: true) { model.select(p) }
                         }
                     }
                 }
-            }
 
-            if let woods = model.config.product.woods, woods.count > 1 {
-                HStack(spacing: 6) {
-                    Text("Hout").font(.footnote.weight(.bold)).frame(width: 64, alignment: .leading)
-                    ForEach(woods, id: \.self) { id in
-                        Chip(label: Catalog.woods[id]?.label ?? id, active: id == model.config.wood) { model.config.wood = id }
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Maat (gatmaat)").font(.footnote.weight(.bold))
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            ForEach(model.config.product.sizes, id: \.self) { s in
+                                Chip(label: s.label, active: s == model.config.size) { model.config.size = s }
+                            }
+                        }
                     }
                 }
-            }
 
-            HStack {
-                Text("Plafondhoogte").font(.footnote.weight(.bold))
-                if model.ceilingMeasured {
-                    Label("gemeten", systemImage: "checkmark.seal.fill")
-                        .font(.caption2)
-                        .foregroundStyle(Brand.accent)
+                HStack(spacing: 6) {
+                    Text("Glas").font(.footnote.weight(.bold)).frame(width: 64, alignment: .leading)
+                    ForEach(model.config.product.glass, id: \.self) { g in
+                        Chip(label: Catalog.glass[g]?.label ?? g, active: g == model.config.glass) { model.config.glass = g }
+                    }
                 }
-                Spacer()
-                Stepper(value: $model.ceilingHeight, in: 2.0...4.0, step: 0.05) {
-                    Text(String(format: "%.2f m", model.ceilingHeight).replacingOccurrences(of: ".", with: ","))
-                        .font(.footnote.monospacedDigit().weight(.semibold))
+
+                if let profiles = model.config.product.profiles {
+                    HStack(spacing: 10) {
+                        Text("Profiel").font(.footnote.weight(.bold)).frame(width: 64, alignment: .leading)
+                        ForEach(profiles, id: \.self) { id in
+                            if let pc = Catalog.profiles[id] {
+                                Button { model.config.profile = id } label: {
+                                    Circle().fill(pc.color)
+                                        .frame(width: 30, height: 30)
+                                        .overlay(Circle().stroke(id == model.config.profile ? Brand.accent : Color.gray.opacity(0.4),
+                                                                 lineWidth: id == model.config.profile ? 3 : 1))
+                                }
+                                .accessibilityLabel(pc.label)
+                            }
+                        }
+                    }
                 }
-                .fixedSize()
+
+                if let woods = model.config.product.woods, woods.count > 1 {
+                    HStack(spacing: 6) {
+                        Text("Hout").font(.footnote.weight(.bold)).frame(width: 64, alignment: .leading)
+                        ForEach(woods, id: \.self) { id in
+                            Chip(label: Catalog.woods[id]?.label ?? id, active: id == model.config.wood) { model.config.wood = id }
+                        }
+                    }
+                }
+
+                HStack {
+                    Text("Plafondhoogte").font(.footnote.weight(.bold))
+                    if model.ceilingMeasured {
+                        Label("gemeten", systemImage: "checkmark.seal.fill")
+                            .font(.caption2)
+                            .foregroundStyle(Brand.accent)
+                    }
+                    Spacer()
+                    Stepper(value: $model.ceilingHeight, in: 2.0...4.0, step: 0.05) {
+                        Text(String(format: "%.2f m", model.ceilingHeight).replacingOccurrences(of: ".", with: ","))
+                            .font(.footnote.monospacedDigit().weight(.semibold))
+                    }
+                    .fixedSize()
+                }
             }
+            .padding(16)
         }
     }
 }
