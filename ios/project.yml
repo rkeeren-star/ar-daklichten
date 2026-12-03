@@ -27,7 +27,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: nl.glas123.daklicht
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: "Daklicht AR"
+        INFOPLIST_KEY_CFBundleDisplayName: "Glas123 Preview"
         INFOPLIST_KEY_NSCameraUsageDescription: "De camera is nodig om het daklicht in jouw huis te laten zien."
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
