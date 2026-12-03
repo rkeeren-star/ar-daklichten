@@ -169,3 +169,22 @@ button.primary:disabled { opacity: .45; cursor: default; }
 .theme-glas123 .ar-row.buttons button:not(.primary), .theme-glas123 .ar-row.selects select { border-radius: 0; }
 .theme-glas123 .hint { display: none; }
 .theme-glas123 .custom input { border-radius: 0; }
+
+/* Slanke kopbalk: logo tegen de bovenkant, beeld blijft vrij */
+.theme-glas123 .topbar { position: absolute; top: 0; left: 0; right: 0; padding: 0; display: block; }
+.theme-glas123 .brand {
+  margin: 0; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px;
+  padding: calc(6px + env(safe-area-inset-top)) 16px 6px; box-shadow: 0 1px 6px rgba(0,0,0,.08);
+}
+.theme-glas123 .brand-logo { height: 20px; margin: 0; }
+.theme-glas123 .brand span { font-size: 10px; }
+.theme-glas123 .topbar::before { content: none; }
+@media (min-width: 900px) {
+  .theme-glas123 .topbar::before {
+    content: 'Maatwerk uit eigen productie  ·  Persoonlijk advies van een specialist';
+    position: static; height: 22px; padding: 0;
+  }
+  .theme-glas123 .brand { padding: 8px 24px; }
+  .theme-glas123 .brand-logo { height: 24px; }
+  .theme-glas123 .sheet { top: 78px; }
+}
