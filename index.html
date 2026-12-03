@@ -55,6 +55,17 @@
         <div class="chips" id="woods"></div>
       </div>
 
+      <div class="group">
+        <label for="ceilH">Plafondhoogte <span class="muted">(vloer tot plafond)</span></label>
+        <div class="stepper">
+          <button type="button" id="ceilDown" aria-label="Lager">−</button>
+          <output id="ceilVal">2,60 m</output>
+          <button type="button" id="ceilUp" aria-label="Hoger">+</button>
+          <input type="range" id="ceilH" min="2.0" max="4.0" step="0.05" value="2.6" aria-label="Plafondhoogte" />
+        </div>
+        <p class="muted small">Meet even na voor het beste resultaat. Standaard is 2,60 m.</p>
+      </div>
+
       <div class="actions">
         <button class="primary" id="arButton">Bekijk bij jou thuis (AR)</button>
         <p class="muted small" id="arNote"></p>
@@ -101,7 +112,7 @@
       <div class="ql-card">
         <div class="ql-icon" aria-hidden="true">⬇︎</div>
         <h3>Richt je camera eerst op de vloer</h3>
-        <p>Houd je telefoon schuin naar beneden tot de vloer gevonden is. Het daklicht verschijnt dan op 2,60&nbsp;m hoogte. Kijk daarna omhoog en schuif het met één vinger naar de goede plek.</p>
+        <p>Houd je telefoon schuin naar beneden tot de vloer gevonden is. Het daklicht verschijnt dan op <b class="ceil-text">2,60 m</b> hoogte. Kijk daarna omhoog en schuif het met één vinger naar de goede plek.</p>
         <p class="muted small">Richt je meteen op het plafond, dan kan je iPhone het plafond voor de vloer aanzien en ligt het daklicht op de grond.</p>
         <button class="primary" id="qlGo">Start AR</button>
         <button class="ql-cancel" id="qlCancel">Annuleren</button>

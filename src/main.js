@@ -203,6 +203,7 @@ function summaryRows() {
   ];
   if (c.profile) rows.push(['Profielkleur', PROFILE_COLORS[c.profile].label]);
   if (p.woods) rows.push(['Hout', WOODS[c.wood].label]);
+  rows.push(['Plafondhoogte', fmt(state.ceilingHeight.toFixed(2)) + ' m']);
   return rows;
 }
 
@@ -486,10 +487,30 @@ $('arQuote').addEventListener('click', async () => {
 $('arPlace').addEventListener('click', () => ar.togglePlace());
 $('arRotL').addEventListener('click', () => rotate(Math.PI / 12));
 $('arRotR').addEventListener('click', () => rotate(-Math.PI / 12));
-$('arHeight').addEventListener('input', (e) => {
-  state.ceilingHeight = Number(e.target.value);
-  $('arHeightVal').textContent = fmt(state.ceilingHeight.toFixed(2)) + ' m';
-});
+function setCeiling(h, { rebuildPreview = true } = {}) {
+  h = THREE.MathUtils.clamp(Math.round(h * 20) / 20, 2.0, 4.0);
+  state.ceilingHeight = h;
+  const txt = fmt(h.toFixed(2)) + ' m';
+  $('arHeightVal').textContent = txt;
+  $('ceilVal').textContent = txt;
+  $('arHeight').value = h;
+  $('ceilH').value = h;
+  for (const el of document.querySelectorAll('.ceil-text')) el.textContent = txt;
+  {
+    const note = $('arNote');
+    if (note.dataset.ql) note.textContent = `Richt je camera bij het starten eerst op de vloer. Het daklicht verschijnt dan op ${txt} hoogte.`;
+  }
+  renderSummary();
+  if (rebuildPreview && preview.ceilingHeight !== h) {
+    preview.ceilingHeight = h;
+    preview.roomGroup.clear();
+    preview.setSkylight(cfg());
+  }
+}
+$('arHeight').addEventListener('input', (e) => setCeiling(Number(e.target.value), { rebuildPreview: false }));
+$('ceilH').addEventListener('input', (e) => setCeiling(Number(e.target.value)));
+$('ceilDown').addEventListener('click', () => setCeiling(state.ceilingHeight - 0.05));
+$('ceilUp').addEventListener('click', () => setCeiling(state.ceilingHeight + 0.05));
 
 function rotate(delta) {
   ar.yaw += delta;
@@ -553,7 +574,8 @@ async function setupArButton() {
     note.textContent = 'Richt je camera op het plafond. Lukt dat niet, richt dan op de vloer recht onder de plek.';
     btn.onclick = () => ar.start();
   } else if (isQuickLook) {
-    note.textContent = 'Richt je camera bij het starten eerst op de vloer. Het daklicht verschijnt dan op 2,60 m hoogte.';
+    note.dataset.ql = '1';
+    note.textContent = `Richt je camera bij het starten eerst op de vloer. Het daklicht verschijnt dan op ${fmt(state.ceilingHeight.toFixed(2))} m hoogte.`;
     btn.onclick = () => { $('qlTip').hidden = false; };
     $('qlCancel').onclick = () => { $('qlTip').hidden = true; };
     $('qlGo').onclick = () => { $('qlTip').hidden = true; openQuickLook(); };

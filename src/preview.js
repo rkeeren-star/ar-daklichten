@@ -96,7 +96,7 @@ export class PreviewRoom {
       this.buildRoom();
       const S = this.roomSize;
       this.camera.position.set(S / 2 - 0.7, 1.55, S / 2 - 0.7);
-      this.controls.target.set(0, 2.45, 0);
+      this.controls.target.set(0, this.ceilingHeight - 0.15, 0);
       this.controls.update();
     }
     if (this.skylight) {

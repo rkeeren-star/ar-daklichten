@@ -72,6 +72,13 @@ button.primary {
 }
 button.primary:disabled { opacity: .45; cursor: default; }
 
+/* ---------- Plafondhoogte ---------- */
+.stepper { display: flex; align-items: center; gap: 8px; }
+.stepper button { width: 40px; height: 40px; border: 1px solid var(--line); background: #fff; border-radius: calc(var(--radius) / 2); font-size: 20px; cursor: pointer; flex: none; }
+.stepper output { min-width: 64px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stepper input[type=range] { flex: 1; accent-color: var(--accent); }
+.group > p.small { margin: 6px 0 0; }
+
 /* ---------- Overzicht en offerte ---------- */
 .summary { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
 .summary-head { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
