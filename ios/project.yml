@@ -1,0 +1,35 @@
+# XcodeGen-projectbestand. Genereer het Xcode-project met:
+#   brew install xcodegen
+#   cd ios && xcodegen generate && open Daklicht.xcodeproj
+name: Daklicht
+options:
+  bundleIdPrefix: nl.glas123
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""          # vul je Apple Team ID in (of kies je team in Xcode)
+    CODE_SIGN_STYLE: Automatic
+targets:
+  Daklicht:
+    type: application
+    platform: iOS
+    sources:
+      - path: Daklicht/Sources
+      - path: Daklicht/Resources
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: nl.glas123.daklicht
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "Daklicht AR"
+        INFOPLIST_KEY_NSCameraUsageDescription: "De camera is nodig om het daklicht in jouw huis te laten zien."
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UIRequiredDeviceCapabilities: arkit
+        INFOPLIST_KEY_UIStatusBarStyle: UIStatusBarStyleLightContent
